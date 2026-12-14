@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Підсумкова робота з інформатики, 8 клас</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--muted:#5b6475;--line:#d5dbe8;--accent:#1f4e9c;--accent-soft:#e6eefb;--ok:#1b7a3d;--bad:#b3261e;--warn:#8a5a00;--warn-bg:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--bg:#12161f;--card:#1b2130;--text:#e8ecf5;--muted:#9aa5bb;--line:#2e374b;--accent:#7aa8ff;--accent-soft:#222c44;--ok:#5fd08a;--bad:#ff8a80;--warn:#ffd277;--warn-bg:#3a2f12}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}
+h2{font-size:1.2rem;margin:.2em 0 .6em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+.muted{color:var(--muted);font-size:.92rem}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:10px 18px;font-weight:600}
+button.sec{background:transparent;color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.timer{font-weight:700;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tab{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font-weight:600;font-size:.9rem}
+.tab.act{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab.done{border-color:var(--ok)}
+.q{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.qh{font-weight:700}
+.badge{font-weight:400;color:var(--muted);font-size:.85rem}
+.opt{font-weight:400;display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.opt:hover{background:var(--accent-soft)}
+.opt input{margin-top:5px}
+.m-row{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:center;margin:8px 0}
+@media(max-width:600px){.m-row{grid-template-columns:1fr}}
+.o-item{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;background:var(--bg)}
+.o-item .num{font-weight:700;color:var(--accent);min-width:1.4em}
+.o-item .t{flex:1}
+.o-item button{padding:4px 10px}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 12px;margin:10px 0}
+.err{background:#fde7e5;color:var(--bad);border-radius:8px;padding:10px 12px;margin:10px 0}
+@media(prefers-color-scheme:dark){.err{background:#3b1a17}}
+.okbox{background:#e3f5ea;color:var(--ok);border-radius:8px;padding:10px 12px;margin:10px 0}
+@media(prefers-color-scheme:dark){.okbox{background:#173323}}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:var(--accent-soft)}
+.big{font-size:2rem;font-weight:800;color:var(--accent)}
+.task{background:var(--accent-soft);border-radius:8px;padding:10px 14px;margin:8px 0;font-size:.95rem}
+.task ol,.task ul{margin:.3em 0;padding-left:1.3em}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= НАЛАШТУВАННЯ ВЧИТЕЛЯ ================= -->
+<script>
+const CONFIG = {
+  // Вставте адрес веб-застосунку Google Apps Script (закінчується на /exec).
+  // Якщо залишити порожнім — тест працює в ДЕМО-режимі (результати нікуди не надсилаються).
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzxwrl-dB5yAImG4u-TsIMm6FI4Z8WJBOSx7jKlrFH_xCAVe_cl53RR1qz-Trel99bULQ/exec",
+  DURATION_MIN: 90,            // тривалість роботи, хв (0 — без таймера)
+  LOCAL_MAX_ATTEMPTS: 1,       // кількість спроб у демо-режимі (у робочому режимі беруться з Google Таблиці, аркуш «Налаштування», B1)
+  SHOW_CORRECT_ANSWERS: false, // показувати правильні відповіді після завершення (false — щоб не «злити» відповіді)
+  SHUFFLE: true                // перемішувати варіанти відповідей
+};
+</script>
+
+<div id="app"></div>
+</div>
+
+<script>
+/* ================= БАНК ЗАВДАНЬ ================= */
+const GROUPS = [
+ {id:1, title:"Група 1. Працює з інформацією, даними, моделями", questions:[
+  {id:"1.1",type:"single",pts:2,text:"Що з наведеного є прикладом структурованих даних?",
+   opts:["Фото пейзажу","Таблиця з оцінками учнів","Відео уроку","Аудіофайл"],correct:1},
+  {id:"1.2",type:"multi",mode:"two",pts:2,text:"Познач, які з наведених дій належать до опрацювання даних (обери два варіанти):",
+   opts:["Сортування","Перегляд відео","Фільтрування","Завантаження гри"],correct:[0,2]},
+  {id:"1.3",type:"match",pts:2,text:"Установи відповідність між видом діаграм і ситуацією, коли їх доцільно використовувати.",
+   left:["Стовпчаста","Лінійна","Кругова"],
+   right:["Порівняння числових величин","Зміни показників у часі","Порівняння часток цілого"]},
+  {id:"1.4",type:"order",pts:2,text:"Упорядкуй етапи аналізу даних.",
+   items:["Збирання даних","Опрацювання даних","Візуалізація","Формування висновків"]},
+  {id:"1.5",type:"open",pts:2,manual:true,text:"Відкрите запитання (коротка відповідь). Поясни, що таке дані у контексті інформатики."},
+  {id:"1.6",type:"single",pts:2,text:"Який формат найчастіше застосовують для збереження таблиць?",
+   opts:[".mp4",".xlsx",".jpg",".mp3"],correct:1,noShuffle:true}
+ ]},
+ {id:2, title:"Група 2. Створює інформаційні продукти", questions:[
+  {id:"2.1",type:"single",pts:1,text:"Що є інформаційним продуктом?",
+   opts:["Файл із презентацією","Комп’ютер","Клавіатура","Вікно браузера"],correct:0},
+  {id:"2.2",type:"multi",mode:"all",pts:1,text:"Які інструменти використовують для створення таблиць? (обери два варіанти)",
+   opts:["MS Excel","Блокнот","Google Таблиці","WordPad"],correct:[0,2]},
+  {id:"2.3",type:"match",pts:2,text:"Установи відповідність між дією та засобом (програмним забезпеченням).",
+   left:["Побудова графіка","Створення презентації","Створення плакату"],
+   right:["Excel","PowerPoint","Canva"]},
+  {id:"2.4",type:"order",pts:2,text:"Розташуй етапи створення презентації у правильному порядку.",
+   items:["Формування плану","Пошук зображень","Додавання слайдів","Перевірка оформлення"]},
+  {id:"2.5",type:"practical",pts:4,manual:true,text:"ПРАКТИЧНЕ ЗАВДАННЯ (оцінюється як 2 звичайних завдання). Створи таблицю «Щоденне використання гаджетів»."},
+  {id:"2.6",type:"open",pts:2,manual:true,text:"Відкрите запитання. Поясни, для чого застосовують умовне форматування."}
+ ]},
+ {id:3, title:"Група 3. Працює в цифровому середовищі", questions:[
+  {id:"3.1",type:"single",pts:2,text:"Хмарні сервіси — це…",
+   opts:["Програми, що працюють лише офлайн","Онлайн-сховища та інструменти","Комп’ютери з великим обсягом пам’яті","Пристрої для роботи в мережі"],correct:1},
+  {id:"3.2",type:"multi",mode:"two",pts:2,text:"Обери сервіси для спільної роботи з документами (обери два варіанти):",
+   opts:["Google Docs","YouTube","Microsoft OneDrive","Paint"],correct:[0,2]},
+  {id:"3.3",type:"match",pts:2,text:"Установи відповідність між дією та інструментом.",
+   left:["Коментування документа","Спільне зберігання файлів","Редагування таблиць"],
+   right:["Google Docs","OneDrive","Google Sheets"]},
+  {id:"3.4",type:"order",pts:2,text:"Розташуй кроки при спільному редагуванні документа в правильному порядку.",
+   items:["Відкрити документ","Надати доступ","Виконувати редагування","Зберегти й закрити"]},
+  {id:"3.5",type:"open",pts:2,manual:true,text:"Відкрите запитання. Поясни, що таке «синхронізація файлів»."},
+  {id:"3.6",type:"single",pts:2,text:"Яке розширення вказує на текстовий документ?",
+   opts:[".txt",".mp3",".png",".exe"],correct:0,noShuffle:true}
+ ]},
+ {id:4, title:"Група 4. Безпечно та відповідально працює з інформаційними технологіями", questions:[
+  {id:"4.1",type:"single",pts:2,text:"Сильний пароль має містити:",
+   opts:["Лише букви","Лише цифри","Різні типи символів","Лише малі літери"],correct:2},
+  {id:"4.2",type:"multi",mode:"two",pts:2,text:"Познач ознаки фішингу (обери три варіанти):",
+   opts:["Підозрілі посилання","Помилки в тексті","Офіційна адреса відправника","Заклики терміново перейти на сайт"],correct:[0,1,3]},
+  {id:"4.3",type:"match",pts:2,text:"Установи відповідність між ситуацією та правилом.",
+   left:["Отримав незнайоме посилання","Потрібно створити пароль","Погрози у соцмережі"],
+   right:["Не відкривати підозрілі повідомлення","Використовувати складні комбінації","Повідомити дорослих / адміністрацію"]},
+  {id:"4.4",type:"order",pts:2,text:"Упорядкуй порядок дій при виявленні вірусу.",
+   items:["Ввімкнути комп’ютер","Запустити антивірус","Усунути загрози","Перезавантажити"]},
+  {id:"4.5",type:"open",pts:2,manual:true,text:"Відкрите запитання. Поясни, чому не можна публікувати особисті дані у відкритому доступі."},
+  {id:"4.6",type:"single",pts:2,text:"Що означає «бекап»?",
+   opts:["Оновлення системи","Видалення непотрібних файлів","Резервне копіювання","Шифрування інформації"],correct:2}
+ ]}
+];
+const ALL_Q = GROUPS.flatMap(g=>g.questions.map(q=>({...q,g:g.id})));
+const AUTO_MAX = ALL_Q.filter(q=>!q.manual).reduce((s,q)=>s+q.pts,0);   // 36
+const MANUAL_MAX = ALL_Q.filter(q=>q.manual).reduce((s,q)=>s+q.pts,0);  // 12
+
+/* ================= УТИЛІТИ ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const idArr=n=>Array.from({length:n},(_,i)=>i);
+const todayStr=()=>{const d=new Date();return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear()};
+const keyOf=(n,c)=>(n+"|"+c).toLowerCase().replace(/\s+/g," ").trim();
+const fmt=n=>(Math.round(n*100)/100).toString().replace(".",",");
+
+let S={stage:"start",student:null,state:null,cur:0,timerId:null,maxAttempts:CONFIG.LOCAL_MAX_ATTEMPTS,used:0,result:null};
+
+/* ================= СТАРТОВИЙ ЕКРАН ================= */
+function renderStart(msg){
+  const demo=!CONFIG.SCRIPT_URL;
+  const saved=LS.get("inf8_progress");
+  $("#app").innerHTML=`
+  <h1>Підсумкова робота з інформатики</h1>
+  <div class="muted">8 клас · 1 семестр · Розділи 1–2 · ${CONFIG.DURATION_MIN?CONFIG.DURATION_MIN+" хвилин":"без обмеження часу"}</div>
+  ${demo?`<div class="notice"><b>Демо-режим.</b> Адресу Google-скрипта не вказано, тому результати лише показуються на екрані й нікуди не надсилаються.</div>`:""}
+  <div class="card">
+    <h2>Дані учня</h2>
+    <label for="nm">Прізвище та ім’я</label>
+    <input id="nm" type="text" autocomplete="name" placeholder="Наприклад: Коваленко Олена" value="${esc(saved?.student?.name||"")}">
+    <label for="cl">Клас</label>
+    <input id="cl" type="text" placeholder="Наприклад: 9-А" value="${esc(saved?.student?.cls||"")}">
+    <label for="dt">Дата проходження</label>
+    <input id="dt" type="text" value="${todayStr()}" readonly>
+    <div id="msg">${msg||""}</div>
+    <div class="row" style="margin-top:14px"><button id="go">Розпочати тест</button></div>
+    <p class="muted">Максимальна сума — 48 балів. Автоматично оцінюється ${AUTO_MAX} балів; відкриті відповіді й практичне завдання (${MANUAL_MAX} балів) перевіряє вчитель.</p>
+  </div>`;
+  $("#go").onclick=startFlow;
+}
+
+async function apiCheck(name,cls){
+  const u=CONFIG.SCRIPT_URL+"?action=check&name="+encodeURIComponent(name)+"&class="+encodeURIComponent(cls);
+  const r=await fetch(u,{redirect:"follow"});
+  return await r.json();
+}
+
+async function startFlow(){
+  const name=$("#nm").value.trim().replace(/\s+/g," "), cls=$("#cl").value.trim();
+  if(name.split(" ").length<2||name.length<5){return renderStartMsg("Введіть прізвище та ім’я (два слова).")}
+  if(!cls){return renderStartMsg("Вкажіть клас.")}
+  $("#go").disabled=true;$("#go").textContent="Перевірка…";
+  const saved=LS.get("inf8_progress");
+  const same=saved&&keyOf(saved.student.name,saved.student.cls)===keyOf(name,cls);
+  try{
+    if(CONFIG.SCRIPT_URL){
+      const r=await apiCheck(name,cls);
+      if(!r.ok) throw new Error("bad");
+      S.maxAttempts=r.max;S.used=r.used;
+      if(!same&&r.used>=r.max) return renderStartMsg(`Ви вже використали всі спроби (${r.used} з ${r.max}). Зверніться до вчителя.`);
+    }else{
+      const used=(LS.get("inf8_demo_used")||{})[keyOf(name,cls)]||0;
+      S.maxAttempts=CONFIG.LOCAL_MAX_ATTEMPTS;S.used=used;
+      if(!same&&used>=S.maxAttempts) return renderStartMsg(`Ви вже використали всі спроби (${used} з ${S.maxAttempts}).`);
+    }
+  }catch(e){
+    return renderStartMsg("Не вдалося перевірити кількість спроб (немає зв’язку із сервером). Перевірте Інтернет і спробуйте ще раз.");
+  }
+  S.student={name,cls,date:todayStr()};
+  if(same){S.state=saved.state}else{S.state=newState()}
+  S.state.student=S.student;LS.set("inf8_progress",{student:S.student,state:S.state});
+  S.stage="test";S.cur=0;renderTest();startTimer();
+}
+function renderStartMsg(t){renderStartKeep();$("#msg").innerHTML=`<div class="err">${esc(t)}</div>`}
+function renderStartKeep(){const n=$("#nm")?.value,c=$("#cl")?.value;renderStart();if(n!=null)$("#nm").value=n;if(c!=null)$("#cl").value=c}
+
+function newState(){
+  const sh={},ans={};
+  ALL_Q.forEach(q=>{
+    if(q.type==="single"||q.type==="multi") sh[q.id]=(CONFIG.SHUFFLE&&!q.noShuffle)?shuffle(idArr(q.opts.length)):idArr(q.opts.length);
+    if(q.type==="match"){sh[q.id]=CONFIG.SHUFFLE?shuffle(idArr(q.right.length)):idArr(q.right.length);ans[q.id]=q.left.map(()=>-1)}
+    if(q.type==="order"){let o=idArr(q.items.length);if(CONFIG.SHUFFLE){do{o=shuffle(o)}while(o.every((v,i)=>v===i))}ans[q.id]=o}
+    if(q.type==="multi") ans[q.id]=[];
+    if(q.type==="single") ans[q.id]=-1;
+    if(q.type==="open"||q.type==="practical") ans[q.id]="";
+  });
+  return {started:Date.now(),shuf:sh,ans,note:""};
+}
+
+/* ================= ТАЙМЕР ================= */
+function startTimer(){
+  clearInterval(S.timerId);
+  if(!CONFIG.DURATION_MIN){return}
+  const tick=()=>{
+    const left=CONFIG.DURATION_MIN*60-Math.floor((Date.now()-S.state.started)/1000);
+    const el=$("#timer"); if(el){el.textContent=left>0?`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`:"00:00";el.classList.toggle("low",left<600)}
+    if(left<=0){clearInterval(S.timerId);finish(true)}
+  };
+  tick();S.timerId=setInterval(tick,1000);
+}
+
+/* ================= ВІДОБРАЖЕННЯ ТЕСТУ ================= */
+function renderTest(){
+  const g=GROUPS[S.cur], A=S.state.ans;
+  const tabs=GROUPS.map((x,i)=>`<button class="tab ${i===S.cur?"act":""} ${groupDone(x)?"done":""}" data-i="${i}">Група ${x.id}</button>`).join("");
+  $("#app").innerHTML=`
+  <div class="top"><div class="row" style="justify-content:space-between"><b>${esc(S.student.name)} · ${esc(S.student.cls)}</b>${CONFIG.DURATION_MIN?`<span>Залишилось: <span class="timer" id="timer">--:--</span></span>`:""}</div><div class="tabs">${tabs}</div></div>
+  <div class="card"><h2>${esc(g.title)}</h2>${g.questions.map(renderQ).join("")}</div>
+  <div class="row" style="justify-content:space-between">
+    <button class="sec" id="prev" ${S.cur===0?"disabled":""}>← Назад</button>
+    ${S.cur<GROUPS.length-1?`<button id="next">Далі →</button>`:`<button id="fin">Завершити тест</button>`}
+  </div>`;
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.cur=+b.dataset.i;renderTest();startTimerLabel();window.scrollTo(0,0)});
+  $("#prev").onclick=()=>{S.cur--;renderTest();startTimerLabel();window.scrollTo(0,0)};
+  if($("#next"))$("#next").onclick=()=>{S.cur++;renderTest();startTimerLabel();window.scrollTo(0,0)};
+  if($("#fin"))$("#fin").onclick=()=>confirmFinish();
+  bindQ(g);startTimerLabel();
+}
+function startTimerLabel(){if(CONFIG.DURATION_MIN){const left=CONFIG.DURATION_MIN*60-Math.floor((Date.now()-S.state.started)/1000);const el=$("#timer");if(el){el.textContent=`${String(Math.max(0,Math.floor(left/60))).padStart(2,"0")}:${String(Math.max(0,left%60)).padStart(2,"0")}`}}}
+function groupDone(g){return g.questions.every(q=>answered(q))}
+function answered(q){const a=S.state.ans[q.id];
+  if(q.type==="single")return a>=0; if(q.type==="multi")return a.length>0;
+  if(q.type==="match")return a.every(v=>v>=0); if(q.type==="order")return true;
+  return String(a).trim().length>0}
+function save(){LS.set("inf8_progress",{student:S.student,state:S.state})}
+
+function renderQ(q){
+  const n=q.id.split(".")[1];
+  const head=`<div class="q" data-q="${q.id}"><div class="qh">Завдання ${n} <span class="badge">(${fmt(q.pts)} б${q.manual?" · перевіряє вчитель":""})</span></div><div>${esc(q.text)}</div>`;
+  const A=S.state.ans[q.id], sh=S.state.shuf[q.id];
+  let b="";
+  if(q.type==="single") b=sh.map(i=>`<label class="opt"><input type="radio" name="r${q.id}" value="${i}" ${A===i?"checked":""}><span>${esc(q.opts[i])}</span></label>`).join("");
+  if(q.type==="multi") b=sh.map(i=>`<label class="opt"><input type="checkbox" value="${i}" ${A.includes(i)?"checked":""}><span>${esc(q.opts[i])}</span></label>`).join("");
+  if(q.type==="match") b=q.left.map((l,li)=>`<div class="m-row"><div>${li+1}. ${esc(l)}</div><select data-li="${li}"><option value="-1">— оберіть —</option>${sh.map(ri=>`<option value="${ri}" ${A[li]===ri?"selected":""}>${esc(q.right[ri])}</option>`).join("")}</select></div>`).join("");
+  if(q.type==="order") b=`<div class="muted">Змінюйте порядок кнопками ▲ ▼</div><div class="olist">`+A.map((it,pos)=>`<div class="o-item"><span class="num">${pos+1}.</span><span class="t">${esc(q.items[it])}</span><button class="sec" data-up="${pos}" aria-label="Вгору" ${pos===0?"disabled":""}>▲</button><button class="sec" data-dn="${pos}" aria-label="Вниз" ${pos===A.length-1?"disabled":""}>▼</button></div>`).join("")+`</div>`;
+  if(q.type==="open") b=`<textarea data-open="${q.id}" placeholder="Ваша відповідь…">${esc(A)}</textarea>`;
+  if(q.type==="practical") b=practicalHtml(q.id,A);
+  return head+b+"</div>";
+}
+
+function practicalHtml(id,A){return `
+<div class="task">
+<p>Створи таблицю <b>«Щоденне використання гаджетів»</b> у програмі Excel або Google Таблиці за такими вимогами:</p>
+<ol>
+<li>Стовпці: <b>Пристрій</b>, <b>Тривалість (год)</b>, <b>Категорія використання</b>.</li>
+<li>Заповни не менше <b>5 рядків</b> (на власний вибір).</li>
+<li>Використай <b>фільтр</b> для сортування за тривалістю.<br><span class="muted">Алгоритм: Google Таблиці — виділити комірку заголовка потрібного стовпчика → Дані → Фільтр…; Excel — аналогічно.</span></li>
+<li>Побудуй <b>стовпчасту діаграму</b>, де по осі X — пристрої, по осі Y — тривалість.</li>
+<li>Застосуй <b>умовне форматування</b>: познач червоним тривалість понад 3 години.<br><span class="muted">Алгоритм: Google Таблиці — виділити діапазон потрібного стовпчика → Формат → Умовне форматування → Правила форматування → Більше ніж…; Excel — Основне → Умовне форматування → Правила виділення клітинок…</span></li>
+</ol></div>
+<label>Прикріпи покликання на файл таблиці (створений у Google Таблицях або завантажений на Google Диск)</label>
+<input type="text" data-open="${id}" placeholder="https://docs.google.com/spreadsheets/…" value="${esc(A)}" autocomplete="off">
+<div class="muted">Перед копіюванням посилання: «Налаштування доступу» → «Усі, хто має посилання» → «Читач».</div>`}
+
+function bindQ(g){
+  g.questions.forEach(q=>{
+    const root=document.querySelector(`[data-q="${q.id}"]`), A=S.state.ans;
+    if(q.type==="single") root.querySelectorAll("input").forEach(i=>i.onchange=()=>{A[q.id]=+i.value;save()});
+    if(q.type==="multi") root.querySelectorAll("input").forEach(i=>i.onchange=()=>{A[q.id]=[...root.querySelectorAll("input:checked")].map(x=>+x.value);save()});
+    if(q.type==="match") root.querySelectorAll("select").forEach(s=>s.onchange=()=>{A[q.id][+s.dataset.li]=+s.value;save()});
+    if(q.type==="order"){
+      root.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const p=+b.dataset.up,a=A[q.id];[a[p-1],a[p]]=[a[p],a[p-1]];save();rerenderQ(q)});
+      root.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{const p=+b.dataset.dn,a=A[q.id];[a[p+1],a[p]]=[a[p],a[p+1]];save();rerenderQ(q)});
+    }
+    root.querySelectorAll("[data-open]").forEach(t=>t.oninput=()=>{A[q.id]=t.value;save()});
+  });
+}
+function rerenderQ(q){const root=document.querySelector(`[data-q="${q.id}"]`);const tmp=document.createElement("div");tmp.innerHTML=renderQ(q);root.replaceWith(tmp.firstElementChild);bindQ({questions:[q]})}
+
+/* ================= ОЦІНЮВАННЯ ================= */
+function gradeQ(q,a){
+  if(q.manual) return null;
+  if(q.type==="single") return a===q.correct?q.pts:0;
+  if(q.type==="multi"){const c=new Set(q.correct),s=new Set(a);let err=0;c.forEach(x=>{if(!s.has(x))err++});s.forEach(x=>{if(!c.has(x))err++});
+    if(err===0)return q.pts; if(q.mode==="two"&&err===1)return q.pts/2; return 0;}
+  if(q.type==="match"){const k=q.pts/q.left.length;return a.reduce((s,v,i)=>s+(v===i?k:0),0)}
+  if(q.type==="order"){const seqs=[idArr(q.items.length),...(q.alts||[])];const best=Math.max(...seqs.map(sq=>a.reduce((s,v,i)=>s+(v===sq[i]?1:0),0)));return q.pts*best/q.items.length}
+  return 0;
+}
+
+/* ================= ЗАВЕРШЕННЯ ================= */
+function confirmFinish(){
+  const un=ALL_Q.filter(q=>!answered(q)&&q.type!=="order").length;
+  const ok=confirm(un?`Є ${un} завдань без відповіді. Завершити тест? Повернутися буде неможливо.`:"Завершити тест і надіслати результати? Повернутися буде неможливо.");
+  if(ok)finish(false);
+}
+async function finish(auto){
+  clearInterval(S.timerId);
+  const A=S.state.ans, per={}, det={};
+  let grp={1:0,2:0,3:0,4:0};
+  ALL_Q.forEach(q=>{const p=gradeQ(q,A[q.id]);det[q.id]=p;if(p!==null)grp[q.g]+=p});
+  const autoTotal=Object.values(grp).reduce((a,b)=>a+b,0);
+  const durationMin=Math.round((Date.now()-S.state.started)/600)/100;
+  const payload={name:S.student.name,cls:S.student.cls,date:S.student.date,
+    g1:grp[1],g2:grp[2],g3:grp[3],g4:grp[4],autoTotal,durationMin,
+    open:{g1q5:A["1.5"],g2q6:A["2.6"],g3q5:A["3.5"],g4q5:A["4.5"],g2q5:A["2.5"]},details:det,autoSubmitted:!!auto};
+  S.result={payload,grp,autoTotal,det,status:"sending"};
+  renderResult();
+  await send();
+}
+async function send(){
+  const R=S.result;R.status="sending";updStatus();
+  try{
+    if(CONFIG.SCRIPT_URL){
+      const r=await fetch(CONFIG.SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(R.payload),redirect:"follow"});
+      const j=await r.json();
+      if(j.ok){R.status="saved";R.attempt=j.attempt;R.max=j.max}
+      else if(j.error==="limit"){R.status="limit";R.max=j.max}
+      else throw new Error(j.error||"err");
+    }else{
+      const u=LS.get("inf8_demo_used")||{},k=keyOf(S.student.name,S.student.cls);u[k]=(u[k]||0)+1;LS.set("inf8_demo_used",u);R.status="demo";
+    }
+    if(R.status==="saved"||R.status==="demo"||R.status==="limit"){LS.del("inf8_progress");LS.del("inf8_pending")}
+  }catch(e){
+    R.status="failed";LS.set("inf8_pending",R.payload);
+  }
+  updStatus();
+}
+function statusHtml(){
+  const R=S.result;
+  if(R.status==="sending")return `<div class="notice">Надсилання результатів…</div>`;
+  if(R.status==="saved")return `<div class="okbox">Результати збережено. Спроба ${R.attempt} із ${R.max}.</div>`;
+  if(R.status==="demo")return `<div class="notice">Демо-режим: результати не надсилалися.</div>`;
+  if(R.status==="limit")return `<div class="err">Результати не збережено: ви вже використали всі дозволені спроби (${R.max}). Повідомте вчителя.</div>`;
+  return `<div class="err">Не вдалося надіслати результати. Не закривайте сторінку, перевірте Інтернет і натисніть «Надіслати ще раз».<br><button id="retry" style="margin-top:8px">Надіслати ще раз</button></div>`;
+}
+function updStatus(){const el=$("#status");if(el){el.innerHTML=statusHtml();const b=$("#retry");if(b)b.onclick=send}}
+function renderResult(){
+  const R=S.result,names=GROUPS.map(g=>g.title.replace(/^Група \d\. /,""));
+  const rows=GROUPS.map(g=>{const am=g.questions.filter(q=>!q.manual).reduce((s,q)=>s+q.pts,0);const mm=g.questions.filter(q=>q.manual).reduce((s,q)=>s+q.pts,0);
+    return `<tr><td>Група ${g.id}. ${esc(names[g.id-1])}</td><td>${fmt(R.grp[g.id])} із ${am}</td><td>${mm?mm+" б — перевіряє вчитель":"—"}</td></tr>`}).join("");
+  const detail=ALL_Q.map(q=>`<tr><td>${q.id}</td><td>${R.det[q.id]===null?"очікує перевірки":fmt(R.det[q.id])+" із "+fmt(q.pts)}</td>${CONFIG.SHOW_CORRECT_ANSWERS?`<td>${esc(correctText(q))}</td>`:""}</tr>`).join("");
+  $("#app").innerHTML=`<h1>Тест завершено</h1><div class="muted">${esc(S.student.name)} · ${esc(S.student.cls)} · ${esc(S.student.date)}</div>
+  <div id="status">${statusHtml()}</div>
+  <div class="card"><div>Автоматично нараховано:</div><div class="big">${fmt(R.autoTotal)} <span style="font-size:1rem;font-weight:400">із ${AUTO_MAX} балів</span></div>
+  <p class="muted">Ще ${MANUAL_MAX} балів (відкриті відповіді та практичне завдання) оцінить учитель. Остаточну оцінку вам повідомлять.</p>
+  <table><tr><th>Група</th><th>Авто-бали</th><th>Решта</th></tr>${rows}</table></div>
+  <div class="card"><h2>Бали за завдання</h2><table><tr><th>№</th><th>Бали</th>${CONFIG.SHOW_CORRECT_ANSWERS?"<th>Правильна відповідь</th>":""}</tr>${detail}</table></div>`;
+  const b=$("#retry");if(b)b.onclick=send;
+  window.scrollTo(0,0);
+}
+function correctText(q){
+  if(q.type==="single")return q.opts[q.correct];
+  if(q.type==="multi")return q.correct.map(i=>q.opts[i]).join("; ");
+  if(q.type==="match")return q.left.map((l,i)=>(i+1)+" → "+q.right[i]).join("; ");
+  if(q.type==="order")return q.items.map((t,i)=>(i+1)+") "+t).join(" ");
+  return "";
+}
+
+/* ================= СТАРТ ================= */
+renderStart();
+window.addEventListener("beforeunload",e=>{if(S.stage==="test"&&!S.result){e.preventDefault();e.returnValue=""}});
+</script>
+</body>
+</html>
